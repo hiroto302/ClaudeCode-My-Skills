@@ -17,6 +17,7 @@
 # Skill config (environment-specific)
 skills/sync-skills/config
 skills/xcode-adhoc-export/config.json
+skills/ms-photo-event/config.json
 
 # OS files
 .AppleDouble
@@ -24,3 +25,6 @@ skills/xcode-adhoc-export/config.json
 ._*
 Thumbs.db
 Desktop.ini
+
+# Third-party skills installed by external tools
+skills/unity-cli/

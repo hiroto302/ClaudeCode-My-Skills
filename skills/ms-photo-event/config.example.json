@@ -1,0 +1,11 @@
+{
+  "remote": "origin",
+  "baseBranch": "main",
+  "devBranchPrefix": "dev/",
+  "framesRoot": "MirrorSnap/Resources/Frames",
+  "previewBaseDir": "/tmp/ms-frame-preview",
+  "maxOutputLongSide": 2048,
+  "fourCutFramesRoot": "MirrorSnap/Resources/Frames/FourCut",
+  "fourCutGroupUuid": "FBB139622D915ABC0014748C",
+  "fourCutBleed": 2
+}
