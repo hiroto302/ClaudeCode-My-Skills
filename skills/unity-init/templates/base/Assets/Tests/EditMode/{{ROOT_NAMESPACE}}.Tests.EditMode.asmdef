@@ -1,0 +1,30 @@
+{
+    "name": "{{ROOT_NAMESPACE}}.Tests.EditMode",
+    "rootNamespace": "{{ROOT_NAMESPACE}}.Tests",
+    "references": [
+        "{{ROOT_NAMESPACE}}.Core",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+{{#r3}}
+        "nunit.framework.dll",
+        "R3.dll"
+{{/r3}}
+{{#!r3}}
+        "nunit.framework.dll"
+{{/!r3}}
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

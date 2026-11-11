@@ -1,0 +1,20 @@
+# テスト成果物シートの正のデータ。書き方は Docs/TestSheet.md
+# `uv run Tools/TestSheet/export.py` で Docs/Test/QualityDeliverablesTemplate.xlsx に流し込み、Docs/Test/Output/ に書き出す
+
+meta:
+  requirements_author: TODO   # 要件一覧の作成者・作成日
+  requirements_created: 2026-01-01
+  plan_author: TODO           # テスト計画書の作成者・作成日
+  plan_created: 2026-01-01
+
+# 要件一覧（要件は人が決める。ここに書いてから /test-sheet cases で観点とケースを起こす）
+requirements: []
+
+# テスト計画書（テスト観点）
+viewpoints: []
+
+# テスト仕様書（単体〜システムテスト）_テストケース
+cases: []
+
+# テスト仕様書（受け入れテスト）。要件ごとに1行
+acceptance: []

@@ -1,0 +1,14 @@
+{
+    "name": "{{ROOT_NAMESPACE}}.Core",
+    "rootNamespace": "{{ROOT_NAMESPACE}}.Core",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}
