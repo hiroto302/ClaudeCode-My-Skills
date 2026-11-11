@@ -1,0 +1,107 @@
+diff --git a/MirrorSnap/Composer/MSComposerFourCut.swift b/MirrorSnap/Composer/MSComposerFourCut.swift
+index e7ebcc26..3da3333e 100644
+--- a/MirrorSnap/Composer/MSComposerFourCut.swift
++++ b/MirrorSnap/Composer/MSComposerFourCut.swift
+@@ -12,6 +12,12 @@ class MSComposerFourCut: MSComposer {
+     override func compose(completion: @escaping (Bool) -> Void )  {
+         //TODO: log
+         
++        // セル矩形が指定されている場合はその座標どおりに配置する
++        if let cellRects = self.frame.fourCutCellRects, !cellRects.isEmpty {
++            composeWithCellRects(cellRects, completion: completion)
++            return
++        }
++        
+         var drawableAreaSize = CGSize.zero
+         var offsetY: CGFloat = 0
+         var marginY: CGFloat = 0
+@@ -67,11 +73,70 @@ class MSComposerFourCut: MSComposer {
+         let y = self.frame.resultSize.height - drawableAreaImage.extent.size.height - offsetY
+         let translated = drawableAreaImage.transformed(by: CGAffineTransform(translationX: x, y: y))
+         
+-        var outputImage = translated.composited(over: frameImage).cropped(to: CGRect(x: 0,
++        let outputImage = translated.composited(over: frameImage).cropped(to: CGRect(x: 0,
+                                                                                      y: 0,
+                                                                                      width: self.frame.resultSize.width,
+                                                                                      height: self.frame.resultSize.height))
+         
++        finishComposing(outputImage: outputImage, completion: completion)
++    }
++    
++    // MARK: - セル矩形レイアウト
++    
++    /// 指定された矩形どおりに各コマを配置して合成する。
++    /// 矩形は resultSize と同じピクセル座標系, 左上原点。
++    /// フレーム素材には窓の内側に食い込む装飾があるため, フレームを写真の上に重ねる。
++    private func composeWithCellRects(_ cellRects: [CGRect], completion: @escaping (Bool) -> Void) {
++        let resultSize = self.frame.resultSize
++        let resultRect = CGRect(x: 0, y: 0, width: resultSize.width, height: resultSize.height)
++        
++        guard let path = Bundle.main.path(forResource: self.frame.cardFrameNames?.first, ofType: "png"),
++              let frameImage = CIImage(contentsOf: URL(fileURLWithPath: path)) else {
++            print("Failed to compose...")
++            completion(false)
++            return
++        }
++        
++        // 下地はフレーム素材の地色。指定がなければ従来どおり透明にする
++        let baseColor = self.frame.baseColor.map { CIColor(color: $0) } ?? CIColor.clear
++        var composedImage = CIImage(color: baseColor).cropped(to: resultRect)
++        
++        for (i, capturedImage) in (self.frame.capturedImages ?? []).enumerated() {
++            guard i < cellRects.count else { break }
++            let cellRect = cellRects[i]
++            
++            var processedImage = capturedImage
++            
++            switch MSApp.shared.settingManager.stylizeFilterType {
++            case MSStylizeFilterType.Mono:
++                processedImage = MSImageUtil.blackAndWhiteImage(ciImage: processedImage)
++            default: break
++            }
++            
++            if self.frame.backdropEnabled {
++                let matteImage = self.frame.capturedPortraitEffectsMatteImages![i]
++                let backdropImage = self.frame.backdropImages![0]
++                processedImage = imgUtil.composedBackdropWithImage(image: processedImage, matteImage: matteImage, backdropImage: backdropImage)
++            }
++            
++            // セルの比率でアスペクトフィルし, 原点を左上基準から CoreImage の左下基準へ変換して配置する
++            processedImage = MSImageUtil.imageByCroppingToSize(image: processedImage, size: cellRect.size)
++            let translateY = resultSize.height - cellRect.origin.y - cellRect.size.height
++            let translated = processedImage.transformed(by: CGAffineTransform(translationX: cellRect.origin.x,
++                                                                             y: translateY))
++            composedImage = translated.composited(over: composedImage)
++        }
++        
++        let outputImage = frameImage.composited(over: composedImage).cropped(to: resultRect)
++        
++        finishComposing(outputImage: outputImage, completion: completion)
++    }
++    
++    // MARK: - 出力
++    
++    private func finishComposing(outputImage: CIImage, completion: @escaping (Bool) -> Void) {
++        var outputImage = outputImage
++        
+         if MSApp.shared.settingManager.showDecorationMode {
+             if let decorationImage = self.frame.decorationImage {
+                 outputImage = MSImageUtil.ciImageWithCIImage(ciImage: outputImage, ciFrameImage: decorationImage)
+diff --git a/MirrorSnap/MSFrame.swift b/MirrorSnap/MSFrame.swift
+index fd5b3b16..5bc1d2bf 100644
+--- a/MirrorSnap/MSFrame.swift
++++ b/MirrorSnap/MSFrame.swift
+@@ -55,6 +55,13 @@ class MSFrame {
+     
+     // 4-Cut
+     var resultSize: CGSize = CGSize(width: 603, height: 1795)
++    /// 4コマの配置矩形。resultSize と同じピクセル座標系, 左上原点で指定する。
++    /// 設定した場合は MSComposerFourCut がこの矩形どおりに各コマを配置し, フレームを写真の上に重ねる。
++    /// nil の場合は従来のプリンタ機種依存の縦1列レイアウトになる。
++    var fourCutCellRects: Array<CGRect>?
++    /// 合成時の下地の色。フレーム素材の地色を指定しておくと, 写真やフレームで覆われない領域が黒くならない。
++    /// nil の場合は透明 (JPEG 保存時は黒) になる。
++    var baseColor: UIColor?
+     
+     // Filter
+     var recordingWithFilter: Bool?

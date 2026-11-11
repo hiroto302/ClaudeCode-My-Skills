@@ -1,0 +1,26 @@
+diff --git a/MirrorSnap/UI/Camera/MSCameraViewController.swift b/MirrorSnap/UI/Camera/MSCameraViewController.swift
+index 4deafcf3..cbd25f75 100644
+--- a/MirrorSnap/UI/Camera/MSCameraViewController.swift
++++ b/MirrorSnap/UI/Camera/MSCameraViewController.swift
+@@ -225,10 +225,18 @@ class MSCameraViewController: UIViewController,
+             self.view.addSubview(frameSelectViewController)
+         }
+         
++        // フレーム素材 (resultSize) の比率に合わせて枠を決め、左下に寄せる (縦 1 列以外のレイアウトでも歪ませない)。
++        // 幅は従来の KG ハーフ用の枠幅を上限にし、横長めの素材でも撮影プレビューに重ならないようにする
++        let thumbMaxHeight = h * 0.245
++        let thumbMaxWidth = w * 0.111
++        let thumbRatio = session.frame.resultSize.width / max(session.frame.resultSize.height, 1)
++        let thumbWidth = min(thumbMaxHeight * thumbRatio, thumbMaxWidth)
++        let thumbHeight = thumbWidth / thumbRatio
+         thumbImageView = UIImageView(frame: CGRect(x: w * 0.03,
+-                                                       y: h * 0.728,
+-                                                       width: w * 0.111,
+-                                                       height: h * 0.245))
++                                                       y: h * 0.728 + thumbMaxHeight - thumbHeight,
++                                                       width: thumbWidth,
++                                                       height: thumbHeight))
++        thumbImageView?.contentMode = .scaleAspectFit
+         thumbImageView?.alpha = 0.0
+         if let thumbImageView = thumbImageView {
+             view.addSubview(thumbImageView)
