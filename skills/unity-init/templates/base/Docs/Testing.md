@@ -4,7 +4,9 @@ Unity に依存しないロジック（Core）を、Unity Test Framework の Edi
 
 - `<ルート namespace>` は、CLAUDE.md の namespace の規約（`<ルート namespace>.<役割>`）の、`<役割>` より前の部分
 - View（色・アニメーション・スクロール位置など、見た目と Unity の動き）はテストの対象外。エディタで確認する
+{{#test-sheet}}
 - 社内のテスト成果物シート（テストケース・実施結果）への記入は `Docs/TestSheet.md`
+{{/test-sheet}}
 
 ## 構成
 

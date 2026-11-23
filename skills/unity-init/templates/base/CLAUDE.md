@@ -5,9 +5,15 @@
 `.claude/rules/` と `Docs/` の汎用の文書（Testing・Unity-ClaudeCode-Setup など）は、グローバル Skill `unity-init` のテンプレートから生成したもの。共通ルールを直すときはテンプレート側を直し、`/unity-init update` でこのリポジトリに反映する（このリポジトリ側だけ直すと、次の update で上書きされる）。
 
 ## プロダクト概要
+{{#!personal}}
 - TODO: 何をするコンテンツか（入力 → 選択 → 出力の流れ）を 1〜2 行で書く
 - TODO: 画面サイズと向き、UI の方式（例: 1080×1920 の縦画面、2D の uGUI のみ）
 - 画面遷移と各画面の仕様は `Docs/ProductOverview.md`。仕様が変わったら必ず更新する
+{{/!personal}}
+{{#personal}}
+- TODO: 何を作る・試すプロダクトかを 1〜2 行で書く
+- TODO: 動かす端末、画面の向き、UI の方式（例: Android の縦画面。3D のシーンに uGUI を重ねる）
+{{/personal}}
 
 ## 技術スタック
 - Unity {{UNITY_VERSION}} / uGUI / Input System
@@ -26,8 +32,13 @@
 ## Docs
 | ファイル | 内容 |
 |---|---|
+{{#!personal}}
 | `Docs/ProductOverview.md` | 画面遷移と各画面の仕様（TODO: 作る） |
 | `Docs/Operations.md` | 操作ガイド（開発用のキー・設定画面）。キーや設定項目を足したら更新する（TODO: 作る） |
+{{/!personal}}
+{{#personal}}
+| `Docs/Operations.md` | 操作ガイド（開発用のキー・実機で動かす手順）。キーや設定項目を足したら更新する（TODO: 作る） |
+{{/personal}}
 | `Docs/Specs/` | 機能ごとの詳しい仕様（テストの確認項目） |
 | `Docs/Testing.md` | EditMode テストの構成・書き方・実行方法 |
 {{#test-sheet}}

@@ -25,6 +25,7 @@ allowed-tools: Bash, Read, Write, Edit, AskUserQuestion
 | `templates/sre/` | `.claude/rules/SRE.md`（AWS IAM の Permissions Boundary） | tag `sre` |
 | `templates/test-sheet/` | `Docs/TestSheet.md`、`Docs/Test/`（xlsx テンプレート・空の `TestCases.yaml`）、`Tools/TestSheet/*.py`、`.claude/skills/test-sheet/` | tag `test-sheet` |
 | （ディレクトリなし） | `Docs/Libraries.md` の Unity Recorder の節 | tag `recorder` |
+| （ディレクトリなし） | `CLAUDE.md` の骨組みを個人開発向けにする（アドオンは聞かない） | tag `personal`（init のみ） |
 
 テンプレートの書き方は Technical Notes。
 
@@ -36,7 +37,7 @@ allowed-tools: Bash, Read, Write, Edit, AskUserQuestion
 | `UNITY_VERSION` | `$TARGET/ProjectSettings/ProjectVersion.txt` の `m_EditorVersion` |
 | `PRODUCT_NAME` | 既定は `basename $TARGET` |
 | `ROOT_NAMESPACE` | 既定は既存の `*.Core.asmdef` の `rootNamespace` から `.Core` を外した値。無ければ `PRODUCT_NAME` から推定（Step 2） |
-| `TAGS` | 選んだライブラリとアドオン（`r3,dotween,recorder,sre,test-sheet` の部分集合） |
+| `TAGS` | 選んだ用途・ライブラリ・アドオン（`personal,r3,dotween,recorder,sre,test-sheet` の部分集合） |
 | `STAGE` | `render.sh` が描画した一時ディレクトリ。Step 5 の最後に消す |
 
 ## 進捗表示ルール
@@ -45,7 +46,7 @@ allowed-tools: Bash, Read, Write, Edit, AskUserQuestion
 |------|---------|---------|
 | 0 | `### Step 0: 対象の確認` | TARGET、Unity のバージョン、未コミット変更の有無、Test Framework の有無 |
 | 1 | `### Step 1: モードの決定` | 自動判定の結果と AskUserQuestion |
-| 2 | `### Step 2: 情報の収集` | ROOT_NAMESPACE / PRODUCT_NAME / TAGS / asmdef の有無 の表 |
+| 2 | `### Step 2: 情報の収集` | 用途 / ROOT_NAMESPACE / PRODUCT_NAME / TAGS / asmdef の有無 の表 |
 | 3 | `### Step 3: 描画` | render.sh の表（STATUS / CLASS / PATH） |
 | 4 | `### Step 4: 差分の確認` | DIFF の diff、merge の足りない行、SKIP 一覧、AskUserQuestion |
 | 5 | `### Step 5: 適用` | apply.sh の出力 |
@@ -68,6 +69,8 @@ grep -q '"com.unity.test-framework"' "$TARGET/Packages/manifest.json" && echo "t
 `$TARGET/.claude/rules/unity/` の有無で自動判定し、AskUserQuestion で確認する: 「init（新規に展開）」「update（既存のルールをテンプレートに揃える）」「中止」。
 
 ### 2. 情報の収集
+0. **用途**（init のみ）: AskUserQuestion で「会社の案件」「個人開発」を聞く。「個人開発」なら `TAGS` に `personal` を足す
+   - update では聞かない（`personal` が効くのは seed の `CLAUDE.md` だけで、update では触らないため）
 1. **ROOT_NAMESPACE**
    ```bash
    find "$TARGET/Assets" -maxdepth 4 -name '*.Core.asmdef' -exec sed -n 's/.*"rootNamespace": *"\(.*\)\.Core".*/\1/p' {} \;
@@ -82,7 +85,7 @@ grep -q '"com.unity.test-framework"' "$TARGET/Packages/manifest.json" && echo "t
    | DOTween Pro | `test -d Assets/Plugins/Demigiant` |
    | Unity Recorder | `grep -q '"com.unity.recorder"' Packages/manifest.json` |
    - update では、既に `.claude/rules/libraries/r3.md` / `dotween.md` があるものも既定 ON にする
-4. **アドオン**（multi-select）
+4. **アドオン**（multi-select）。用途が「個人開発」なら聞かず、どちらも OFF にする
    | 選択肢 | 既定 | update での既定 |
    |---|---|---|
    | test-sheet（社内のテスト成果物シート。`Docs/TestSheet.md`・`Tools/TestSheet`・`/test-sheet` スキル） | ON | `Tools/TestSheet` の有無 |
@@ -154,6 +157,6 @@ rm -rf "$STAGE"
   - 描画後に `{{` が残っていたらエラーにする（置換漏れ・閉じ忘れの検出）
   - `Docs/Testing.md` の `<ルート namespace>` は説明文なので置換しない
 - **3 クラスの理由**: rules や Testing.md にプロダクト固有の行を足すと update で消える。プロダクト固有のことは `CLAUDE.md` か `Docs/Specs/` に書く。逆に CLAUDE.md や Libraries.md は骨組みだけ渡してプロダクト側で育てるので、update では触らない
-- **tag ごとの差し込み先**: `r3` は rules の `design.md`（通知の手段）と Tests asmdef（`R3.dll`）と Libraries.md と CLAUDE.md、`dotween` は Libraries.md と CLAUDE.md、`recorder` は Libraries.md だけ、`test-sheet` は `workflow.md`（`/test-sheet cases`）と `.gitignore`（`Docs/Test/Output/`）と CLAUDE.md、`sre` はファイルの有無だけ
+- **tag ごとの差し込み先**: `r3` は rules の `design.md`（通知の手段）と Tests asmdef（`R3.dll`）と Libraries.md と CLAUDE.md、`dotween` は Libraries.md と CLAUDE.md、`recorder` は Libraries.md だけ、`test-sheet` は `workflow.md`（`/test-sheet cases`）と `.gitignore`（`Docs/Test/Output/`）と CLAUDE.md、`sre` はファイルの有無だけ、`personal` は CLAUDE.md だけ（プロダクト概要の TODO と Docs の表）
 - **`.meta`**: Assets 配下に置くのは asmdef 2 つだけ。Unity が生成するので Skill では作らない。それ以外の展開先（`.claude/`、`Docs/`、`Tools/`、ルート）は Unity の管理外
 - **テンプレートを直したら**: `/unity-init update` を各リポジトリで実行して配る。`/sync-skills` でスキルのリポジトリにもコミットする
