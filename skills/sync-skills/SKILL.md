@@ -38,9 +38,17 @@ cat ~/.claude/skills/sync-skills/config
 
 以降のすべてのコマンドで `$REPO_DIR` を使用する。git コマンドは `git -C $REPO_DIR` で実行する。
 
-### 1. rsyncでスキルを同期する
+### 1. スキルを同期する
 
-以下のコマンドでライブ環境からリポジトリへ同期する:
+ライブ環境からリポジトリへ同期する。`rsync` が使える環境（macOS / Linux / WSL）と、使えない Windows とでコマンドを使い分ける。
+
+まず `rsync` が使えるか確認する:
+
+```bash
+command -v rsync
+```
+
+#### rsync が使える場合
 
 ```bash
 rsync -av --delete \
@@ -52,7 +60,22 @@ rsync -av --delete \
   ~/.claude/skills/ $REPO_DIR/skills/
 ```
 
-- `--delete` で削除されたスキルも反映する
+#### rsync がない Windows の場合
+
+Windows 標準の `robocopy` を PowerShell から実行する（`$REPO_DIR` は config の値に置き換える）:
+
+```powershell
+robocopy "$env:USERPROFILE\.claude\skills" "$REPO_DIR\skills" /MIR /XD .git .trash synced /XF .DS_Store *.swp /NJH /NP
+if ($LASTEXITCODE -ge 8) { throw "robocopy failed: $LASTEXITCODE" }
+```
+
+- `/MIR` が `rsync --delete` に相当し、削除されたスキルも反映する
+- `/XD` はディレクトリ、`/XF` はファイルの除外（rsync の `--exclude` と同じ対象）
+- **robocopy の終了コードは 0〜7 が成功**（1 = コピーあり、2 = 余分なファイルを削除、など）。8 以上だけが失敗なので、0 以外をエラー扱いしない
+
+#### 共通の注意
+
+- `--delete` / `/MIR` で削除されたスキルも反映する
 - `.DS_Store` などの不要ファイルは除外する
 - `.trash/`(削除したスキルの退避先)と `synced/`(claude.ai から同期されるプラグインスキル)は Claude Code が管理する内部ディレクトリなので除外する
 
