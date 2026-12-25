@@ -21,6 +21,9 @@
 - R3（本体は NuGetForUnity、Unity 拡張の R3.Unity は UPM の git パッケージで導入）
   - `Assets/Packages/` の DLL はコミットしない。`Assets/packages.config` から自動で復元される
 {{/r3}}
+{{#unitask}}
+- UniTask（UPM の git パッケージで導入）
+{{/unitask}}
 {{#dotween}}
 - DOTween Pro（Asset Store。自動で復元されないので `Assets/Plugins/Demigiant/` はコミットする）
 {{/dotween}}

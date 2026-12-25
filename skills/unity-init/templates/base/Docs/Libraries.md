@@ -11,6 +11,9 @@
 | NuGetForUnity | v4.5.0 | NuGet パッケージを Unity に導入する | UPM（git URL） | [GitHub](https://github.com/GlitchEnzo/NuGetForUnity) |
 | R3 | 1.3.1 | リアクティブプログラミング（UniRx の後継） | 本体: NuGet ／ Unity 拡張: UPM（git URL） | [GitHub](https://github.com/Cysharp/R3) |
 {{/r3}}
+{{#unitask}}
+| UniTask | 2.5.12 | 非同期処理（async / await） | UPM（git URL） | [GitHub](https://github.com/Cysharp/UniTask) |
+{{/unitask}}
 | Unity Pipeline（`com.unity.pipeline`） | 0.8.0-exp.1（experimental） | Claude Code から Unity Editor を操作する（Unity CLI 連携） | `unity pipeline install` | [手順書](Unity-ClaudeCode-Setup.md) |
 {{#dotween}}
 | DOTween Pro | 1.3.030 | Tween アニメーション（UI などの演出） | Asset Store（有料）。リポジトリにコミット済み | [公式](https://dotween.demigiant.com/) |
@@ -84,6 +87,23 @@
 - **アップデート**: manifest.json の `#1.3.1` と、NuGet 側の R3 のバージョンを**必ずそろえて**上げる
 
 {{/r3}}
+{{#unitask}}
+## UniTask
+
+- **バージョン**: 2.5.12
+- **用途**: 非同期処理を async / await で書く（使い方のルールは `.claude/rules/libraries/unitask.md`）
+- **導入方法**: `Packages/manifest.json` に次の行を追加する（Package Manager の「Add package from git URL...」でも可）
+  ```json
+  "com.cysharp.unitask": "https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask#2.5.12"
+  ```
+- **動作確認**
+  - （任意）`await UniTask.Delay(1000, cancellationToken: destroyCancellationToken)` のあとに Console へ出力する MonoBehaviour を作り、Play して 1 秒後に出ることを確認する
+  - Play 中に **Window → UniTask Tracker** を開くと、動いている UniTask が一覧で見られる
+- **ハマりどころ**
+  - asmdef を切ったフォルダから使うときは、その asmdef の `references` に `UniTask` を足す
+- **アップデート**: manifest.json の `#2.5.12` を新しいタグに書き換える
+
+{{/unitask}}
 {{#dotween}}
 ## DOTween Pro
 

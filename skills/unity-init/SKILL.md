@@ -21,6 +21,7 @@ allowed-tools: Bash, Read, Write, Edit, AskUserQuestion
 |---|---|---|
 | `templates/base/` | `.claude/rules/unity/*`、`CLAUDE.md`、`Docs/Testing.md`・`Unity-ClaudeCode-Setup.md`・`Libraries.md`、`.gitignore`、`.gitattributes`、Core / Tests の asmdef | 常に |
 | `templates/r3/` | `.claude/rules/libraries/r3.md` | tag `r3` |
+| `templates/unitask/` | `.claude/rules/libraries/unitask.md` | tag `unitask` |
 | `templates/dotween/` | `.claude/rules/libraries/dotween.md` | tag `dotween` |
 | `templates/sre/` | `.claude/rules/SRE.md`（AWS IAM の Permissions Boundary） | tag `sre` |
 | `templates/test-sheet/` | `Docs/TestSheet.md`、`Docs/Test/`（xlsx テンプレート・空の `TestCases.yaml`）、`Tools/TestSheet/*.py`、`.claude/skills/test-sheet/` | tag `test-sheet` |
@@ -37,7 +38,7 @@ allowed-tools: Bash, Read, Write, Edit, AskUserQuestion
 | `UNITY_VERSION` | `$TARGET/ProjectSettings/ProjectVersion.txt` の `m_EditorVersion` |
 | `PRODUCT_NAME` | 既定は `basename $TARGET` |
 | `ROOT_NAMESPACE` | 既定は既存の `*.Core.asmdef` の `rootNamespace` から `.Core` を外した値。無ければ `PRODUCT_NAME` から推定（Step 2） |
-| `TAGS` | 選んだ用途・ライブラリ・アドオン（`personal,r3,dotween,recorder,sre,test-sheet` の部分集合） |
+| `TAGS` | 選んだ用途・ライブラリ・アドオン（`personal,r3,unitask,dotween,recorder,sre,test-sheet` の部分集合） |
 | `STAGE` | `render.sh` が描画した一時ディレクトリ。Step 5 の最後に消す |
 
 ## 進捗表示ルール
@@ -82,9 +83,10 @@ grep -q '"com.unity.test-framework"' "$TARGET/Packages/manifest.json" && echo "t
    | 選択肢 | 検出 |
    |---|---|
    | R3 | `grep -q '"com.cysharp.r3"' Packages/manifest.json` |
+   | UniTask | `grep -q '"com.cysharp.unitask"' Packages/manifest.json` |
    | DOTween Pro | `test -d Assets/Plugins/Demigiant` |
    | Unity Recorder | `grep -q '"com.unity.recorder"' Packages/manifest.json` |
-   - update では、既に `.claude/rules/libraries/r3.md` / `dotween.md` があるものも既定 ON にする
+   - update では、既に `.claude/rules/libraries/r3.md` / `unitask.md` / `dotween.md` があるものも既定 ON にする
 4. **アドオン**（multi-select）。用途が「個人開発」なら聞かず、どちらも OFF にする
    | 選択肢 | 既定 | update での既定 |
    |---|---|---|
@@ -157,6 +159,6 @@ rm -rf "$STAGE"
   - 描画後に `{{` が残っていたらエラーにする（置換漏れ・閉じ忘れの検出）
   - `Docs/Testing.md` の `<ルート namespace>` は説明文なので置換しない
 - **3 クラスの理由**: rules や Testing.md にプロダクト固有の行を足すと update で消える。プロダクト固有のことは `CLAUDE.md` か `Docs/Specs/` に書く。逆に CLAUDE.md や Libraries.md は骨組みだけ渡してプロダクト側で育てるので、update では触らない
-- **tag ごとの差し込み先**: `r3` は rules の `design.md`（通知の手段）と Tests asmdef（`R3.dll`）と Libraries.md と CLAUDE.md、`dotween` は Libraries.md と CLAUDE.md、`recorder` は Libraries.md だけ、`test-sheet` は `workflow.md`（`/test-sheet cases`）と `.gitignore`（`Docs/Test/Output/`）と CLAUDE.md、`sre` はファイルの有無だけ、`personal` は CLAUDE.md だけ（プロダクト概要の TODO と Docs の表）
+- **tag ごとの差し込み先**: `r3` は rules の `design.md`（通知の手段）と Tests asmdef（`R3.dll`）と Libraries.md と CLAUDE.md、`unitask` と `dotween` は Libraries.md と CLAUDE.md、`recorder` は Libraries.md だけ、`test-sheet` は `workflow.md`（`/test-sheet cases`）と `.gitignore`（`Docs/Test/Output/`）と CLAUDE.md、`sre` はファイルの有無だけ、`personal` は CLAUDE.md だけ（プロダクト概要の TODO と Docs の表）
 - **`.meta`**: Assets 配下に置くのは asmdef 2 つだけ。Unity が生成するので Skill では作らない。それ以外の展開先（`.claude/`、`Docs/`、`Tools/`、ルート）は Unity の管理外
 - **テンプレートを直したら**: `/unity-init update` を各リポジトリで実行して配る。`/sync-skills` でスキルのリポジトリにもコミットする

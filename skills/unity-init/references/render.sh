@@ -2,7 +2,7 @@
 # unity-init のテンプレートを一時ディレクトリ（STAGE）に描画し、対象リポジトリとの差分を分類して表にする。
 # 対象リポジトリには一切書かない。適用は apply.sh で行う。
 #
-# usage: render.sh --target <repo> --root-ns <NS> --product <name> [--unity-version <v>] [--tags r3,dotween,recorder,sre,test-sheet]
+# usage: render.sh --target <repo> --root-ns <NS> --product <name> [--unity-version <v>] [--tags r3,unitask,dotween,recorder,sre,test-sheet]
 #
 # 出力: 1 ファイル 1 行の "STATUS<TAB>CLASS<TAB>PATH"、最後に "STAGE:<dir>"
 #   STATUS: NEW（対象に無い）/ SAME / DIFF / MISSING:n（merge クラス。対象に無いテンプレート行の数）
